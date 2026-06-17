@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAWARA MANAGER</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg-primary: #0a0c10;
+    --bg-secondary: #111520;
+    --bg-tertiary: #161b27;
+    --bg-card: #1a2035;
+    --bg-hover: #1f2740;
+    --bg-active: #243050;
+    --accent-primary: #4f8ef7;
+    --accent-secondary: #6c63ff;
+    --accent-glow: rgba(79,142,247,0.15);
+    --accent-danger: #ff4757;
+    --accent-success: #2ed573;
+    --accent-warning: #ffa502;
+    --accent-info: #1e90ff;
+    --text-primary: #e8eaf0;
+    --text-secondary: #8892a4;
+    --text-muted: #4a5568;
+    --border-color: #1e2a3d;
+    --border-active: #2d4070;
+    --sidebar-width: 260px;
+    --topbar-height: 56px;
+    --font-ui: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --shadow-card: 0 4px 24px rgba(0,0,0,0.4);
+    --shadow-glow: 0 0 20px rgba(79,142,247,0.2);
+    --transition: all 0.18s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; overflow:hidden; }
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    user-select:none;
+  }
+
+  /* ─── TOPBAR ─── */
+  #topbar {
+    height: var(--topbar-height);
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    display:flex;
+    align-items:center;
+    padding:0 16px;
+    gap:12px;
+    flex-shrink:0;
+    position:relative;
+    z-index:100;
+  }
+  .logo {
+    display:flex; align-items:center; gap:10px;
+    flex-shrink:0;
+  }
+  .logo-icon {
+    width:32px; height:32px;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px;
+    box-shadow: 0 0 12px rgba(79,142,247,0.4);
+  }
+  .logo-text {
+    font-size:15px; font-weight:800;
+    letter-spacing:2px;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .logo-sub { font-size:10px; color:var(--text-muted); letter-spacing:1px; }
+
+  #topbar-divider { width:1px; height:28px; background:var(--border-color); margin:0 4px; }
+
+  /* Device Badge */
+  #device-badge {
+    display:flex; align-items:center; gap:8px;
+    background: var(--bg-tertiary);
+    border:1px solid var(--border-color);
+    border-radius:20px;
+    padding:5px 12px;
+    cursor:pointer;
+    transition:var(--transition);
+    font-size:12px;
+  }
+  #device-badge:hover { border-color:var(--accent-primary); background:var(--bg-card); }
+  #device-status-dot {
+    width:8px; height:8px; border-radius:50%;
+    background:var(--text-muted);
+    transition:var(--transition);
+    flex-shrink:0;
+  }
+  #device-status-dot.connected { background:var(--accent-success); box-shadow:0 0 6px var(--accent-success); animation:pulse 2s infinite; }
+  #device-name { color:var(--text-secondary); }
+
+  @keyframes pulse {
+    0%,100% { opacity:1; } 50% { opacity:0.5; }
+  }
+
+  /* Breadcrumb */
+  #breadcrumb {
+    flex:1;
+    display:flex; align-items:center; gap:4px;
+    background:var(--bg-tertiary);
+    border:1px solid var(--border-color);
+    border-radius:8px;
+    padding:6px 12px;
+    font-size:12px;
+    color:var(--text-secondary);
+    overflow:hidden;
+    font-family: var(--font-mono);
+  }
+  .bc-sep { color:var(--text-muted); margin:0 2px; }
+  .bc-part { cursor:pointer; transition:var(--transition); white-space:nowrap; }
+  .bc-part:hover { color:var(--accent-primary); }
+  .bc-part.active { color:var(--text-primary); font-weight:500; }
+
+  /* Topbar actions */
+  .tb-btn {
+    width:34px; height:34px; border-radius:8px;
+    background:var(--bg-tertiary);
+    border:1px solid var(--border-color);
+    color:var(--text-secondary);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:var(--transition); font-size:15px;
+    flex-shrink:0;
+  }
+  .tb-btn:hover { background:var(--bg-card); border-color:var(--accent-primary); color:var(--accent-primary); }
+  .tb-btn.danger:hover { border-color:var(--accent-danger); color:var(--accent-danger); }
+
+  #search-bar {
+    display:flex; align-items:center; gap:8px;
+    background:var(--bg-tertiary);
+    border:1px solid var(--border-color);
+    border-radius:8px;
+    padding:6px 12px;
+    transition:var(--transition);
+    width:200px;
+  }
+  #search-bar:focus-within { border-color:var(--accent-primary); box-shadow:0 0 0 2px var(--accent-glow); }
+  #search-bar input {
+    background:none; border:none; outline:none;
+    color:var(--text-primary); font-size:12px;
+    font-family:var(--font-ui); width:100%;
+  }
+  #search-bar input::placeholder { color:var(--text-muted); }
+  #search-bar .icon { color:var(--text-muted); font-size:13px; }
+
+  /* ─── MAIN LAYOUT ─── */
+  #main {
+    display:flex;
+    flex:1;
+    overflow:hidden;
+  }
+
+  /* ─── SIDEBAR ─── */
+  #sidebar {
+    width:var(--sidebar-width);
+    background:var(--bg-secondary);
+    border-right:1px solid var(--border-color);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .sidebar-section { padding:12px 8px 4px; }
+  .sidebar-label {
+    font-size:10px; font-weight:600;
+    color:var(--text-muted);
+    letter-spacing:1.5px;
+    padding:0 8px 6px;
+    text-transform:uppercase;
+  }
+  .sidebar-item {
+    display:flex; align-items:center; gap:10px;
+    padding:8px 10px;
+    border-radius:8px;
+    cursor:pointer;
+    transition:var(--transition);
+    font-size:13px;
+    color:var(--text-secondary);
+    position:relative;
+  }
+  .sidebar-item:hover { background:var(--bg-hover); color:var(--text-primary); }
+  .sidebar-item.active {
+    background:var(--bg-active);
+    color:var(--accent-primary);
+    border:1px solid var(--border-active);
+  }
+  .sidebar-item .si-icon { font-size:16px; width:20px; text-align:center; flex-shrink:0; }
+  .sidebar-item .si-label { flex:1; font-weight:500; }
+  .sidebar-item .si-badge {
+    font-size:10px; padding:2px 6px;
+    background:var(--accent-primary);
+    color:#fff;
+    border-radius:10px;
+    font-weight:600;
+  }
+  .sidebar-item .si-size {
+    font-size:10px; color:var(--text-muted);
+    font-family:var(--font-mono);
+  }
+
+  /* Storage Bar */
+  #storage-widget {
+    margin:8px;
+    background:var(--bg-tertiary);
+    border:1px solid var(--border-color);
+    border-radius:var(--radius-md);
+    padding:12px;
+  }
+  .sw-title { font-size:11px; color:var(--text-secondary); margin-bottom:8px; font-weight:500; }
+  .sw-bar {
+    height:6px; background:var(--bg-primary);
+    border-radius:3px; overflow:hidden; margin-bottom:6px;
+  }
+  .sw-fill {
+    height:100%;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    border-radius:3px;
+    transition:width 0.5s ease;
+  }
+  .sw-stats {
+    display:flex; justify-content:space-between;
+    font-size:10px; color:var(--text-muted);
+    font-family:var(--font-mono);
+  }
+
+  /* Sidebar divider */
+  .s-divider { height:1px; background:var(--border-color); margin:6px 8px; }
+
+  /* ─── FILE AREA ─── */
+  #file-area {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    background:var(--bg-primary);
+  }
+
+  /* Toolbar */
+  #file-toolbar {
+    display:flex; align-items:center; gap:8px;
+    padding:10px 16px;
+    background:var(--bg-secondary);
+    border-bottom:1px solid var(--border-color);
+    flex-shrink:0;
+  }
+  .ft-btn {
+    display:flex; align-items:center; gap:6px;
+    padding:6px 12px;
+    border-radius:7px;
+    background:var(--bg-tertiary);
+    border:1px solid var(--border-color);
+    color:var(--text-secondary);
+    cursor:pointer;
+    transition:var(--transition);
+    font-size:12px;
+    font-weight:500;
+    white-space:nowrap;
+  }
+  .ft-btn:hover { background:var(--bg-card); border-color:var(--accent-primary); color:var(--text-primary); }
+  .ft-btn.primary { background:var(--accent-primary); border-color:var(--accent-primary); color:#fff; }
+  .ft-btn.primary:hover { background:#6aa0ff; box-shadow:var(--shadow-glow); }
+  .ft-btn.danger:hover { border-color:var(--accent-danger); color:var(--accent-danger); background:rgba(255,71,87,0.08); }
+  .ft-btn .icon { font-size:14px; }
+  .ft-sep { width:1px; height:24px; background:var(--border-color); margin:0 2px; }
+
+  #sort-select {
+    margin-left:auto;
+    background:var(--bg-tertiary);
+    border:1px solid var(--border-color);
+    color:var(--text-secondary);
+    padding:5px 10px;
+    border-radius:7px;
+    font-size:12px;
+    cursor:pointer;
+    font-family:var(--font-ui);
+  }
+  #sort-select:focus { outline:none; border-color:var(--accent-primary); }
+
+  /* View toggles */
+  .view-toggle-group {
+    display:flex;
+    background:var(--bg-tertiary);
+    border:1px solid var(--border-color);
+    border-radius:7px;
+    overflow:hidden;
+  }
+  .vt-btn {
+    padding:5px 10px;
+    cursor:pointer;
+    color:var(--text-muted);
+    font-size:14px;
+    transition:var(--transition);
+    border:none; background:none;
+  }
+  .vt-btn.active { background:var(--bg-active); color:var(--accent-primary); }
+  .vt-btn:hover:not(.active) { color:var(--text-secondary); }
+
+  /* Selection bar */
+  #selection-bar {
+    display:none;
+    align-items:center; gap:10px;
+    padding:8px 16px;
+    background:rgba(79,142,247,0.08);
+    border-bottom:1px solid var(--border-active);
+    font-size:12px;
+  }
+  #selection-bar.visible { display:flex; }
+  #sel-count { color:var(--accent-primary); font-weight:600; }
+  #sel-actions { display:flex; gap:6px; margin-left:8px; }
+
+  /* File Grid/List */
+  #file-container {
+    flex:1;
+    overflow-y:auto;
+    padding:12px 16px;
+  }
+  #file-container::-webkit-scrollbar { width:6px; }
+  #file-container::-webkit-scrollbar-track { background:transparent; }
+  #file-container::-webkit-scrollbar-thumb { background:var(--border-color); border-radius:3px; }
+  #file-container::-webkit-scrollbar-thumb:hover { background:var(--text-muted); }
+
+  /* Grid View */
+  #file-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap:10px;
+  }
+  .file-card {
+    background:var(--bg-card);
+    border:1px solid var(--border-color);
+    border-radius:var(--radius-md);
+    padding:14px 10px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    cursor:pointer;
+    transition:var(--transition);
+    position:relative;
+    text-align:center;
+  }
+  .file-card:hover { background:var(--bg-hover); border-color:var(--accent-primary); transform:translateY(-1px); box-shadow:var(--shadow-card); }
+  .file-card.selected { background:var(--bg-active); border-color:var(--accent-primary); box-shadow:0 0 0 2px var(--accent-glow); }
+  .file-card .fc-icon { font-size:36px; line-height:1; }
+  .file-card .fc-name {
+    font-size:11px; color:var(--text-primary); font-weight:500;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    width:100%; text-align:center;
+  }
+  .file-card .fc-size { font-size:10px; color:var(--text-muted); font-family:var(--font-mono); }
+  .file-card .fc-check {
+    position:absolute; top:6px; right:6px;
+    width:18px; height:18px; border-radius:50%;
+    background:var(--accent-primary);
+    border:2px solid var(--bg-card);
+    display:flex; align-items:center; justify-content:center;
+    font-size:10px; color:#fff;
+    opacity:0; transition:var(--transition);
+  }
+  .file-card.selected .fc-check { opacity:1; }
+  .file-card .fc-context-btn {
+    position:absolute; top:4px; left:4px;
+    width:22px; height:22px; border-radius:5px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; color:var(--text-muted);
+    opacity:0; transition:var(--transition); cursor:pointer;
+  }
+  .file-card:hover .fc-context-btn { opacity:1; }
+
+  /* List View */
+  #file-list { display:none; flex-direction:column; gap:2px; }
+  #file-list.active { display:flex; }
+  #file-grid.grid-hidden { display:none; }
+
+  .list-header {
+    display:grid;
+    grid-template-columns: 24px 2fr 1fr 1fr 1fr 80px;
+    gap:8px; align-items:center;
+    padding:6px 10px;
+    font-size:11px; color:var(--text-muted);
+    font-weight:600; letter-spacing:0.5px;
+    border-bottom:1px solid var(--border-color);
+    margin-bottom:4px;
+  }
+  .file-row {
+    display:grid;
+    grid-template-columns: 24px 2fr 1fr 1fr 1fr 80px;
+    gap:8px; align-items:center;
+    padding:8px 10px;
+    border-radius:8px;
+    cursor:pointer;
+    transition:var(--transition);
+    font-size:12px;
+    border:1px solid transparent;
+  }
+  .file-row:hover { background:var(--bg-hover); border-color:var(--border-color); }
+  .file-row.selected { background:var(--bg-active); border-color:var(--border-active); }
+  .file-row .fr-icon { font-size:18px; text-align:center; }
+  .file-row .fr-name { color:var(--text-primary); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .file-row .fr-meta { color:var(--text-muted); font-family:var(--font-mono); font-size:11px; }
+  .file-row .fr-actions {
+    display:flex; gap:4px;
+    opacity:0; transition:var(--transition);
+    justify-content:flex-end;
+  }
+  .file-row:hover .fr-actions { opacity:1; }
+  .row-action-btn {
+    width:24px; height:24px; border-radius:5px;
+    background:var(--bg-tertiary);
+    border:1px solid var(--border-color);
+    color:var(--text-muted);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:var(--transition); font-size:12px;
+  }
+  .row-action-btn:hover { color:var(--accent-primary); border-color:var(--accent-primary); }
+  .row-action-btn.danger:hover { color:var(--accent-danger); border-color:var(--accent-danger); }
+
+  /* ─── STATUS BAR ─── */
+  #statusbar {
+    height:28px;
+    background:var(--bg-secondary);
+    border-top:1px solid var(--border-color);
+    display:flex; align-items:center;
+    padding:0 16px; gap:16px;
+    font-size:11px; color:var(--text-muted);
+    font-family:var(--font-mono);
+    flex-shrink:0;
+  }
+  .sb-item { display:flex; align-items:center; gap:5px; }
+  .sb-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+  #transfer-progress { margin-left:auto; display:flex; align-items:center; gap:8px; }
+  #progress-bar-mini {
+    width:80px; height:4px;
+    background:var(--bg-primary);
+    border-radius:2px; overflow:hidden;
+    display:none;
+  }
+  #progress-bar-mini.active { display:block; }
+  #progress-fill-mini {
+    height:100%;
+    background:linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    border-radius:2px;
+    transition:width 0.3s ease;
+  }
+
+  /* ─── MODALS ─── */
+  .modal-overlay {
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.7);
+    backdrop-filter:blur(4px);
+    z-index:1000;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition:opacity 0.2s ease;
+  }
+  .modal-overlay.open { opacity:1; pointer-events:all; }
+  .modal {
+    background:var(--bg-card);
+    border:1px solid var(--border-active);
+    border-radius:var(--radius-lg);
+    padding:24px;
+    min-width:380px;
+    max-width:520px;
+    width:90%;
+    transform:translateY(12px) scale(0.97);
+    transition:transform 0.2s cubic-bezier(0.4,0,0.2,1);
+    box-shadow:var(--shadow-card), var(--shadow-glow);
+  }
+  .modal-overlay.open .modal { transform:translateY(0) scale(1); }
+  .modal-header {
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:16px;
+  }
+  .modal-title { font-size:16px; font-weight:700; }
+  .modal-close {
+    margin-left:auto; cursor:pointer;
+    color:var(--text-muted); font-size:18px;
+    transition:var(--transition);
+  }
+  .modal-close:hover { color:var(--text-primary); }
+  .modal-body { margin-bottom:20px; }
+  .modal-footer { display:flex; justify-content:flex-end; gap:8px; }
+  .modal-btn {
+    padding:8px 18px; border-radius:8px;
+    border:1px solid var(--border-color);
+    background:var(--bg-tertiary);
+    color:var(--text-secondary);
+    cursor:pointer; transition:var(--transition);
+    font-size:13px; font-weight:500;
+    font-family:var(--font-ui);
+  }
+  .modal-btn:hover { background:var(--bg-hover); color:var(--text-primary); }
+  .modal-btn.primary {
+    background:var(--accent-primary); border-color:var(--accent-primary);
+    color:#fff;
+  }
+  .modal-btn.primary:hover { background:#6aa0ff; box-shadow:var(--shadow-glow); }
+  .modal-btn.danger { background:var(--accent-danger); border-color:var(--accent-danger); color:#fff; }
+  .modal-btn.danger:hover { background:#ff6b7a; }
+
+  .form-group { margin-bottom:14px; }
+  .form-label {
+    display:block; font-size:12px; color:var(--text-secondary);
+    margin-bottom:6px; font-weight:500;
+  }
+  .form-input {
+    width:100%; padding:9px 12px;
+    background:var(--bg-tertiary);
+    border:1px solid var(--border-color);
+    border-radius:8px;
+    color:var(--text-primary); font-size:13px;
+    font-family:var(--font-ui);
+    outline:none; transition:var(--transition);
+  }
+  .form-input:focus { border-color:var(--accent-primary); box-shadow:0 0 0 2px var(--accent-glow); }
+  .form-input::placeholder { color:var(--text-muted); }
+
+  /* ─── CONTEXT MENU ─── */
+  #context-menu {
+    position:fixed;
+    background:var(--bg-card);
+    border:1px solid var(--border-active);
+    border-radius:var(--radius-md);
+    padding:6px;
+    z-index:2000;
+    min-width:180px;
+    box-shadow:var(--shadow-card);
+    display:none;
+    animation:fadeIn 0.12s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+  .ctx-item {
+    display:flex; align-items:center; gap:10px;
+    padding:8px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:13px;
+    color:var(--text-secondary);
+    transition:var(--transition);
+  }
+  .ctx-item:hover { background:var(--bg-hover); color:var(--text-primary); }
+  .ctx-item.danger:hover { background:rgba(255,71,87,0.12); color:var(--accent-danger); }
+  .ctx-item .ctx-icon { font-size:14px; width:18px; text-align:center; }
+  .ctx-divider { height:1px; background:var(--border-color); margin:4px 0; }
+
+  /* ─── CONNECT SCREEN ─── */
+  #connect-screen {
+    position:fixed; inset:0;
+    background:var(--bg-primary);
+    z-index:500;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:0;
+    transition:opacity 0.4s ease;
+  }
+  #connect-screen.hidden { opacity:0; pointer-events:none; }
+  .cs-logo {
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    margin-bottom:48px;
+  }
+  .cs-logo-icon {
+    width:72px; height:72px;
+    background:linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    border-radius:20px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:36px;
+    box-shadow:0 0 40px rgba(79,142,247,0.4), 0 0 80px rgba(79,142,247,0.1);
+    animation:float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .cs-logo-text {
+    font-size:28px; font-weight:800;
+    letter-spacing:4px;
+    background:linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .cs-tagline { font-size:13px; color:var(--text-muted); letter-spacing:1px; }
+  .cs-cards {
+    display:flex; gap:16px;
+    margin-bottom:32px;
+  }
+  .cs-card {
+    background:var(--bg-card);
+    border:1px solid var(--border-color);
+    border-radius:var(--radius-lg);
+    padding:24px 28px;
+    text-align:center;
+    cursor:pointer;
+    transition:var(--transition);
+    min-width:160px;
+    position:relative;
+    overflow:hidden;
+  }
+  .cs-card::before {
+    content:'';
+    position:absolute; inset:0;
+    background:linear-gradient(135deg, transparent, rgba(79,142,247,0.05));
+    opacity:0; transition:var(--transition);
+  }
+  .cs-card:hover { border-color:var(--accent-primary); transform:translateY(-4px); box-shadow:var(--shadow-glow); }
+  .cs-card:hover::before { opacity:1; }
+  .cs-card-icon { font-size:40px; margin-bottom:12px; }
+  .cs-card-name { font-size:15px; font-weight:700; margin-bottom:4px; }
+  .cs-card-sub { font-size:11px; color:var(--text-muted); }
+  .cs-hint {
+    font-size:12px; color:var(--text-muted);
+    background:var(--bg-secondary);
+    border:1px solid var(--border-color);
+    border-radius:8px;
+    padding:10px 20px;
+    max-width:480px; text-align:center; line-height:1.6;
+  }
+  .cs-hint strong { color:var(--accent-primary); }
+
+  /* ─── NOTIFICATIONS ─── */
+  #notifications {
+    position:fixed; top:16px; right:16px;
+    z-index:3000;
+    display:flex; flex-direction:column; gap:8px;
+    pointer-events:none;
+  }
+  .notif {
+    background:var(--bg-card);
+    border:1px solid var(--border-color);
+    border-radius:var(--radius-md);
+    padding:10px 14px;
+    display:flex; align-items:center; gap:10px;
+    font-size:12px; min-width:240px;
+    box-shadow:var(--shadow-card);
+    pointer-events:all;
+    animation:slideIn 0.2s ease;
+    border-left:3px solid var(--accent-primary);
+  }
+  .notif.success { border-left-color:var(--accent-success); }
+  .notif.danger { border-left-color:var(--accent-danger); }
+  .notif.warning { border-left-color:var(--accent-warning); }
+  @keyframes slideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+
+  /* ─── DETAILS PANEL ─── */
+  #details-panel {
+    width:0; overflow:hidden;
+    background:var(--bg-secondary);
+    border-left:1px solid transparent;
+    transition:width 0.25s ease, border-color 0.25s ease;
+    flex-shrink:0;
+    display:flex; flex-direction:column;
+  }
+  #details-panel.open {
+    width:240px;
+    border-color:var(--border-color);
+  }
+  .dp-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 14px 10px;
+    border-bottom:1px solid var(--border-color);
+    font-size:13px; font-weight:600;
+  }
+  .dp-close { cursor:pointer; color:var(--text-muted); font-size:16px; transition:var(--transition); }
+  .dp-close:hover { color:var(--text-primary); }
+  .dp-content { padding:12px 14px; flex:1; overflow-y:auto; }
+  .dp-icon { font-size:56px; text-align:center; margin-bottom:12px; }
+  .dp-filename { font-size:13px; font-weight:600; text-align:center; margin-bottom:4px; word-break:break-all; }
+  .dp-row {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:6px 0; border-bottom:1px solid var(--border-color);
+    font-size:11px;
+  }
+  .dp-row-label { color:var(--text-muted); }
+  .dp-row-val { color:var(--text-secondary); font-family:var(--font-mono); text-align:right; }
+
+  /* Drag & Drop */
+  #drop-overlay {
+    position:fixed; inset:0;
+    background:rgba(79,142,247,0.08);
+    border:3px dashed var(--accent-primary);
+    z-index:900;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; font-weight:700; color:var(--accent-primary);
+    pointer-events:none; opacity:0; transition:opacity 0.2s;
+  }
+  #drop-overlay.active { opacity:1; }
+
+  /* Properties */
+  .type-badge {
+    display:inline-block; padding:2px 8px;
+    border-radius:10px; font-size:10px; font-weight:600;
+    margin:4px 0;
+  }
+  .type-folder { background:rgba(255,165,2,0.15); color:#ffa502; }
+  .type-image  { background:rgba(46,213,115,0.15); color:#2ed573; }
+  .type-video  { background:rgba(255,71,87,0.15);  color:#ff4757; }
+  .type-audio  { background:rgba(108,99,255,0.15); color:#6c63ff; }
+  .type-doc    { background:rgba(79,142,247,0.15);  color:#4f8ef7; }
+  .type-apk    { background:rgba(254,211,48,0.15);  color:#fed130; }
+  .type-other  { background:rgba(200,200,200,0.1);  color:#8892a4; }
+
+  .empty-state {
+    text-align:center; padding:60px 20px;
+    color:var(--text-muted);
+  }
+  .empty-state .es-icon { font-size:48px; margin-bottom:12px; opacity:0.3; }
+  .empty-state .es-text { font-size:14px; }
+
+  .loading-spinner {
+    display:inline-block;
+    width:14px; height:14px;
+    border:2px solid var(--border-color);
+    border-top-color:var(--accent-primary);
+    border-radius:50%;
+    animation:spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* Permission modal special */
+  #permission-steps { display:flex; flex-direction:column; gap:12px; margin-top:8px; }
+  .perm-step {
+    display:flex; gap:12px; align-items:flex-start;
+    background:var(--bg-tertiary); border-radius:8px; padding:10px 12px;
+  }
+  .perm-num {
+    width:22px; height:22px; border-radius:50%;
+    background:var(--accent-primary); color:#fff;
+    font-size:11px; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .perm-text { font-size:12px; color:var(--text-secondary); line-height:1.5; }
+  .perm-text strong { color:var(--text-primary); }
+
+  /* Select All Check */
+  .checkbox-row {
+    display:flex; align-items:center; gap:8px;
+    cursor:pointer; padding:4px 0;
+    font-size:12px; color:var(--text-secondary);
+  }
+  .checkbox-row input[type=checkbox] {
+    width:14px; height:14px; cursor:pointer;
+    accent-color:var(--accent-primary);
+  }
+</style>
+</head>
+<body>
+
+<!-- Connect Screen -->
+<div id="connect-screen">
+  <div class="cs-logo">
+    <div class="cs-logo-icon">🗂</div>
+    <div class="cs-logo-text">KAWARA MANAGER</div>
+    <div class="cs-tagline">PROFESSIONAL MOBILE FILE MANAGER</div>
+  </div>
+  <div class="cs-cards">
+    <div class="cs-card" onclick="connectDevice('android')">
+      <div class="cs-card-icon">🤖</div>
+      <div class="cs-card-name">Android</div>
+      <div class="cs-card-sub">USB Debugging</div>
+    </div>
+    <div class="cs-card" onclick="connectDevice('ios')">
+      <div class="cs-card-icon">🍎</div>
+      <div class="cs-card-name">iPhone / iPad</div>
+      <div class="cs-card-sub">Lightning / USB-C</div>
+    </div>
+    <div class="cs-card" onclick="connectDevice('demo')">
+      <div class="cs-card-icon">🖥</div>
+      <div class="cs-card-name">Demo Mode</div>
+      <div class="cs-card-sub">Tanpa perangkat</div>
+    </div>
+  </div>
+  <div class="cs-hint">
+    Colok kabel USB dari PC ke HP, lalu klik jenis perangkat di atas.<br>
+    Android: aktifkan <strong>USB Debugging</strong> di Developer Options.<br>
+    iOS: percayai komputer ini ketika muncul prompt di HP.
+  </div>
+</div>
+
+<!-- Drop Overlay -->
+<div id="drop-overlay">📁 Lepaskan file untuk upload</div>
+
+<!-- Notifications -->
+<div id="notifications"></div>
+
+<!-- Context Menu -->
+<div id="context-menu">
+  <div class="ctx-item" onclick="ctxAction('open')"><span class="ctx-icon">📂</span>Buka</div>
+  <div class="ctx-item" onclick="ctxAction('rename')"><span class="ctx-icon">✏️</span>Ganti Nama</div>
+  <div class="ctx-item" onclick="ctxAction('copy')"><span class="ctx-icon">📋</span>Salin</div>
+  <div class="ctx-item" onclick="ctxAction('cut')"><span class="ctx-icon">✂️</span>Potong</div>
+  <div class="ctx-item" onclick="ctxAction('download')"><span class="ctx-icon">⬇️</span>Download ke PC</div>
+  <div class="ctx-item" onclick="ctxAction('info')"><span class="ctx-icon">ℹ️</span>Properti</div>
+  <div class="ctx-divider"></div>
+  <div class="ctx-item danger" onclick="ctxAction('delete')"><span class="ctx-icon">🗑</span>Hapus</div>
+</div>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="logo">
+    <div class="logo-icon">🗂</div>
+    <div>
+      <div class="logo-text">KAWARA</div>
+      <div class="logo-sub">FILE MANAGER</div>
+    </div>
+  </div>
+  <div id="topbar-divider"></div>
+
+  <!-- Device badge -->
+  <div id="device-badge" onclick="showDeviceInfo()">
+    <div id="device-status-dot"></div>
+    <span id="device-name">Tidak ada perangkat</span>
+    <span style="color:var(--text-muted);font-size:12px">⌵</span>
+  </div>
+
+  <!-- Breadcrumb -->
+  <div id="breadcrumb">
+    <span class="bc-part" id="bc-root" onclick="navRoot()">📱</span>
+  </div>
+
+  <!-- Search -->
+  <div id="search-bar">
+    <span class="icon">🔍</span>
+    <input type="text" id="search-input" placeholder="Cari file..." oninput="doSearch(this.value)">
+  </div>
+
+  <!-- Top actions -->
+  <div class="tb-btn" title="Refresh" onclick="refreshDir()">🔄</div>
+  <div class="tb-btn" title="Terminal ADB" onclick="openTerminal()">⌨️</div>
+  <div class="tb-btn" title="Pengaturan" onclick="openSettings()">⚙️</div>
+  <div class="tb-btn" title="Info Perangkat" onclick="showDeviceInfo()">📊</div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Lokasi Cepat</div>
+      <div class="sidebar-item active" onclick="navQuick('/')">
+        <span class="si-icon">📱</span>
+        <span class="si-label">Root</span>
+      </div>
+      <div class="sidebar-item" onclick="navQuick('/sdcard')">
+        <span class="si-icon">💾</span>
+        <span class="si-label">SD Card</span>
+      </div>
+      <div class="sidebar-item" onclick="navQuick('/sdcard/DCIM')">
+        <span class="si-icon">📷</span>
+        <span class="si-label">Kamera</span>
+        <span class="si-size">2.4 GB</span>
+      </div>
+      <div class="sidebar-item" onclick="navQuick('/sdcard/Download')">
+        <span class="si-icon">⬇️</span>
+        <span class="si-label">Downloads</span>
+        <span class="si-size">890 MB</span>
+      </div>
+      <div class="sidebar-item" onclick="navQuick('/sdcard/WhatsApp')">
+        <span class="si-icon">💬</span>
+        <span class="si-label">WhatsApp</span>
+        <span class="si-size">3.1 GB</span>
+      </div>
+      <div class="sidebar-item" onclick="navQuick('/sdcard/Music')">
+        <span class="si-icon">🎵</span>
+        <span class="si-label">Musik</span>
+        <span class="si-size">450 MB</span>
+      </div>
+      <div class="sidebar-item" onclick="navQuick('/sdcard/Documents')">
+        <span class="si-icon">📄</span>
+        <span class="si-label">Dokumen</span>
+        <span class="si-size">120 MB</span>
+      </div>
+    </div>
+
+    <div class="s-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Sistem</div>
+      <div class="sidebar-item" onclick="navQuick('/data/app')">
+        <span class="si-icon">📦</span>
+        <span class="si-label">Aplikasi</span>
+        <span class="si-badge">84</span>
+      </div>
+      <div class="sidebar-item" onclick="navQuick('/data/data')">
+        <span class="si-icon">🗄</span>
+        <span class="si-label">Data App</span>
+      </div>
+      <div class="sidebar-item" onclick="navQuick('/system')">
+        <span class="si-icon">🔧</span>
+        <span class="si-label">System</span>
+      </div>
+    </div>
+
+    <div class="s-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Alat</div>
+      <div class="sidebar-item" onclick="openCleaner()">
+        <span class="si-icon">🧹</span>
+        <span class="si-label">Pembersih</span>
+      </div>
+      <div class="sidebar-item" onclick="openAnalyzer()">
+        <span class="si-icon">📊</span>
+        <span class="si-label">Analisis Disk</span>
+      </div>
+      <div class="sidebar-item" onclick="openBackup()">
+        <span class="si-icon">💿</span>
+        <span class="si-label">Backup</span>
+      </div>
+    </div>
+
+    <div style="flex:1"></div>
+
+    <!-- Storage Widget -->
+    <div id="storage-widget">
+      <div class="sw-title">📊 Penyimpanan Perangkat</div>
+      <div class="sw-bar">
+        <div class="sw-fill" id="storage-fill" style="width:0%"></div>
+      </div>
+      <div class="sw-stats">
+        <span id="storage-used">-- GB digunakan</span>
+        <span id="storage-free">-- GB bebas</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILE AREA -->
+  <div id="file-area">
+
+    <!-- Toolbar -->
+    <div id="file-toolbar">
+      <div class="ft-btn" onclick="navUp()" title="Folder sebelumnya">
+        <span class="icon">⬆</span> Naik
+      </div>
+      <div class="ft-sep"></div>
+      <div class="ft-btn primary" onclick="showNewFolderModal()">
+        <span class="icon">📁</span> Folder Baru
+      </div>
+      <div class="ft-btn" onclick="triggerUpload()">
+        <span class="icon">⬆️</span> Upload
+      </div>
+      <div class="ft-btn" onclick="showPasteBtn()" id="paste-btn" style="display:none">
+        <span class="icon">📋</span> Paste
+      </div>
+      <div class="ft-sep"></div>
+      <div class="ft-btn" onclick="selectAll()">
+        <span class="icon">☑</span> Pilih Semua
+      </div>
+      <div class="ft-btn danger" id="bulk-delete-btn" style="display:none" onclick="bulkDelete()">
+        <span class="icon">🗑</span> Hapus (<span id="del-count">0</span>)
+      </div>
+
+      <select id="sort-select" onchange="sortFiles(this.value)">
+        <option value="name">Nama A-Z</option>
+        <option value="name-desc">Nama Z-A</option>
+        <option value="size">Ukuran ↑</option>
+        <option value="size-desc">Ukuran ↓</option>
+        <option value="date">Tanggal ↑</option>
+        <option value="date-desc">Tanggal ↓</option>
+        <option value="type">Jenis</option>
+      </select>
+
+      <div class="view-toggle-group">
+        <div class="vt-btn active" id="vt-grid" onclick="setView('grid')" title="Grid">⊞</div>
+        <div class="vt-btn" id="vt-list" onclick="setView('list')" title="List">☰</div>
+      </div>
+
+      <input type="file" id="file-upload-input" multiple style="display:none" onchange="handleUpload(this.files)">
+    </div>
+
+    <!-- Selection bar -->
+    <div id="selection-bar">
+      <span id="sel-count">0 dipilih</span>
+      <div id="sel-actions">
+        <div class="ft-btn" onclick="bulkCopy()"><span>📋</span> Salin</div>
+        <div class="ft-btn" onclick="bulkCut()"><span>✂️</span> Potong</div>
+        <div class="ft-btn" onclick="bulkDownload()"><span>⬇️</span> Download</div>
+        <div class="ft-btn danger" onclick="bulkDelete()"><span>🗑</span> Hapus</div>
+      </div>
+      <div style="margin-left:auto">
+        <div class="ft-btn" onclick="clearSelection()">✕ Batal</div>
+      </div>
+    </div>
+
+    <!-- File Container -->
+    <div id="file-container"
+      ondragover="handleDragOver(event)"
+      ondragleave="handleDragLeave(event)"
+      ondrop="handleDrop(event)"
+      oncontextmenu="showBgContext(event)">
+
+      <!-- Grid View -->
+      <div id="file-grid"></div>
+      <!-- List View -->
+      <div id="file-list">
+        <div class="list-header">
+          <div></div>
+          <div>Nama</div>
+          <div>Ukuran</div>
+          <div>Jenis</div>
+          <div>Diubah</div>
+          <div>Aksi</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Details Panel -->
+  <div id="details-panel">
+    <div class="dp-header">
+      <span>Properti</span>
+      <span class="dp-close" onclick="closeDetails()">✕</span>
+    </div>
+    <div class="dp-content" id="dp-content"></div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div id="statusbar">
+  <div class="sb-item">
+    <div class="sb-dot" id="sb-dot" style="background:var(--text-muted)"></div>
+    <span id="sb-status">Tidak terhubung</span>
+  </div>
+  <div class="sb-item">
+    <span id="sb-path" style="color:var(--text-muted)">-</span>
+  </div>
+  <div class="sb-item">
+    <span id="sb-count" style="color:var(--text-muted)">-</span>
+  </div>
+  <div id="transfer-progress">
+    <span id="transfer-label" style="color:var(--text-muted)"></span>
+    <div id="progress-bar-mini"><div id="progress-fill-mini" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ─────── MODALS ─────── -->
+
+<!-- New Folder Modal -->
+<div class="modal-overlay" id="modal-newfolder">
+  <div class="modal">
+    <div class="modal-header">
+      <span>📁</span>
+      <span class="modal-title">Buat Folder Baru</span>
+      <span class="modal-close" onclick="closeModal('modal-newfolder')">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Nama Folder</label>
+        <input class="form-input" id="new-folder-name" placeholder="Nama folder..." onkeydown="if(event.key==='Enter')createFolder()">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-btn" onclick="closeModal('modal-newfolder')">Batal</div>
+      <div class="modal-btn primary" onclick="createFolder()">Buat</div>
+    </div>
+  </div>
+</div>
+
+<!-- Rename Modal -->
+<div class="modal-overlay" id="modal-rename">
+  <div class="modal">
+    <div class="modal-header">
+      <span>✏️</span>
+      <span class="modal-title">Ganti Nama</span>
+      <span class="modal-close" onclick="closeModal('modal-rename')">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Nama Baru</label>
+        <input class="form-input" id="rename-input" placeholder="Nama baru..." onkeydown="if(event.key==='Enter')doRename()">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-btn" onclick="closeModal('modal-rename')">Batal</div>
+      <div class="modal-btn primary" onclick="doRename()">Ganti</div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal">
+    <div class="modal-header">
+      <span>🗑</span>
+      <span class="modal-title">Konfirmasi Hapus</span>
+      <span class="modal-close" onclick="closeModal('modal-delete')">✕</span>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-secondary);font-size:13px;line-height:1.6" id="delete-confirm-text">
+        Apakah Anda yakin ingin menghapus file/folder ini?<br>
+        <strong style="color:var(--accent-danger)">Tindakan ini tidak dapat dibatalkan.</strong>
+      </p>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-btn" onclick="closeModal('modal-delete')">Batal</div>
+      <div class="modal-btn danger" onclick="confirmDelete()">Hapus Sekarang</div>
+    </div>
+  </div>
+</div>
+
+<!-- Permission Modal -->
+<div class="modal-overlay" id="modal-permission">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <span id="pm-icon">🤖</span>
+      <span class="modal-title" id="pm-title">Menghubungkan Android</span>
+      <span class="modal-close" onclick="closeModal('modal-permission')">✕</span>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-secondary);font-size:12px;margin-bottom:12px" id="pm-desc">Ikuti langkah berikut untuk menghubungkan perangkat Android:</p>
+      <div id="permission-steps"></div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-btn" onclick="closeModal('modal-permission')">Nanti</div>
+      <div class="modal-btn primary" id="pm-connect-btn" onclick="tryConnect()">
+        <span class="loading-spinner" id="pm-spinner" style="display:none"></span>
+        Hubungkan
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Terminal Modal -->
+<div class="modal-overlay" id="modal-terminal">
+  <div class="modal" style="max-width:560px;min-width:480px">
+    <div class="modal-header">
+      <span>⌨️</span>
+      <span class="modal-title" style="font-family:var(--font-mono)">ADB Terminal</span>
+      <span class="modal-close" onclick="closeModal('modal-terminal')">✕</span>
+    </div>
+    <div class="modal-body">
+      <div id="terminal-output" style="
+        background:var(--bg-primary); border:1px solid var(--border-color);
+        border-radius:8px; padding:12px;
+        font-family:var(--font-mono); font-size:12px; color:#a8ff78;
+        height:220px; overflow-y:auto; margin-bottom:10px;
+        scrollbar-width:thin;
+      "></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="color:var(--accent-primary);font-family:var(--font-mono);font-size:12px;flex-shrink:0">adb$ </span>
+        <input class="form-input" id="terminal-input" placeholder="Ketik perintah ADB..." onkeydown="handleTerminal(event)" style="font-family:var(--font-mono)">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Disk Analyzer Modal -->
+<div class="modal-overlay" id="modal-analyzer">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <span>📊</span>
+      <span class="modal-title">Analisis Penyimpanan</span>
+      <span class="modal-close" onclick="closeModal('modal-analyzer')">✕</span>
+    </div>
+    <div class="modal-body">
+      <div id="analyzer-content"></div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-btn primary" onclick="closeModal('modal-analyzer')">Tutup</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────── JAVASCRIPT ─────── -->
+<script>
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+const state = {
+  connected: false,
+  deviceType: null,
+  deviceName: '',
+  currentPath: '/',
+  history: ['/'],
+  historyIndex: 0,
+  files: [],
+  selected: new Set(),
+  clipboard: { files:[], mode:null }, // mode: 'copy' | 'cut'
+  view: 'grid',
+  sort: 'name',
+  contextTarget: null,
+  pendingDelete: [],
+  renameTarget: null,
+  searchQuery: '',
+};
+
+// ═══════════════════════════════════════════════════════════
+//  VIRTUAL FILESYSTEM (Demo Mode)
+// ═══════════════════════════════════════════════════════════
+let vfs = {
+  '/': [
+    { name:'sdcard', type:'folder', size:0, date:'2024-06-01', children:'/sdcard' },
+    { name:'system', type:'folder', size:0, date:'2024-01-10', children:'/system' },
+    { name:'data',   type:'folder', size:0, date:'2024-01-10', children:'/data'   },
+    { name:'proc',   type:'folder', size:0, date:'2024-01-10', children:'/proc'   },
+  ],
+  '/sdcard': [
+    { name:'DCIM',      type:'folder', size:2457600000, date:'2024-06-10', children:'/sdcard/DCIM'      },
+    { name:'Download',  type:'folder', size:934000000,  date:'2024-06-12', children:'/sdcard/Download'  },
+    { name:'WhatsApp',  type:'folder', size:3200000000, date:'2024-06-11', children:'/sdcard/WhatsApp'  },
+    { name:'Music',     type:'folder', size:456000000,  date:'2024-05-20', children:'/sdcard/Music'     },
+    { name:'Documents', type:'folder', size:124000000,  date:'2024-06-05', children:'/sdcard/Documents' },
+    { name:'Pictures',  type:'folder', size:890000000,  date:'2024-06-09', children:'/sdcard/Pictures'  },
+    { name:'Android',   type:'folder', size:0,          date:'2024-01-15', children:'/sdcard/Android'   },
+    { name:'Movies',    type:'folder', size:1800000000, date:'2024-06-01', children:'/sdcard/Movies'    },
+    { name:'Ringtones', type:'folder', size:12000000,   date:'2024-02-10', children:'/sdcard/Ringtones' },
+    { name:'Kawara_Backup.zip', type:'file', ext:'zip', size:45678901, date:'2024-06-12' },
+  ],
+  '/sdcard/DCIM': [
+    { name:'Camera',     type:'folder', size:2000000000, date:'2024-06-10', children:'/sdcard/DCIM/Camera'     },
+    { name:'Screenshots',type:'folder', size:450000000,  date:'2024-06-12', children:'/sdcard/DCIM/Screenshots' },
+    { name:'Burst',      type:'folder', size:7600000,    date:'2024-05-10', children:'/sdcard/DCIM/Burst'       },
+  ],
+  '/sdcard/DCIM/Camera': generatePhotos(),
+  '/sdcard/DCIM/Screenshots': generateScreenshots(),
+  '/sdcard/Download': generateDownloads(),
+  '/sdcard/WhatsApp': [
+    { name:'Media',    type:'folder', size:2900000000, date:'2024-06-11', children:'/sdcard/WhatsApp/Media'    },
+    { name:'Databases',type:'folder', size:45000000,   date:'2024-06-10', children:'/sdcard/WhatsApp/Databases'},
+    { name:'Backups',  type:'folder', size:250000000,  date:'2024-06-05', children:'/sdcard/WhatsApp/Backups'  },
+  ],
+  '/sdcard/WhatsApp/Media': [
+    { name:'WhatsApp Images', type:'folder', size:1200000000, date:'2024-06-11', children:'/sdcard/WhatsApp/Media/WA Images' },
+    { name:'WhatsApp Video',  type:'folder', size:890000000,  date:'2024-06-10', children:'/sdcard/WhatsApp/Media/WA Video'  },
+    { name:'WhatsApp Audio',  type:'folder', size:234000000,  date:'2024-06-09', children:'/sdcard/WhatsApp/Media/WA Audio'  },
+    { name:'WhatsApp Documents', type:'folder', size:45000000, date:'2024-06-08', children:'/sdcard/WhatsApp/Media/WA Docs'  },
+  ],
+  '/sdcard/Music': generateMusic(),
+  '/sdcard/Documents': generateDocuments(),
+  '/sdcard/Movies': generateMovies(),
+  '/system': [
+    { name:'app',  type:'folder', size:0, date:'2024-01-10', children:'/system/app'  },
+    { name:'bin',  type:'folder', size:0, date:'2024-01-10', children:'/system/bin'  },
+    { name:'etc',  type:'folder', size:0, date:'2024-01-10', children:'/system/etc'  },
+    { name:'lib',  type:'folder', size:0, date:'2024-01-10', children:'/system/lib'  },
+  ],
+  '/data': [
+    { name:'app',  type:'folder', size:0, date:'2024-01-10', children:'/data/app'  },
+    { name:'data', type:'folder', size:0, date:'2024-01-10', children:'/data/data' },
+  ],
+  '/proc': [],
+  '/data/app': generateApps(),
+  '/data/data': [],
+  '/system/app': [],
+  '/system/bin': [],
+  '/system/etc': [],
+  '/system/lib': [],
+  '/sdcard/Android': [ { name:'data', type:'folder', size:0, date:'2024-01-10', children:'/sdcard/Android/data' } ],
+  '/sdcard/Android/data': generateAndroidData(),
+  '/sdcard/Pictures': generatePictures(),
+  '/sdcard/Ringtones': generateRingtones(),
+  '/sdcard/DCIM/Burst': [],
+  '/sdcard/WhatsApp/Databases': [],
+  '/sdcard/WhatsApp/Backups': [],
+  '/sdcard/WhatsApp/Media/WA Images': generateWAImages(),
+  '/sdcard/WhatsApp/Media/WA Video': [],
+  '/sdcard/WhatsApp/Media/WA Audio': [],
+  '/sdcard/WhatsApp/Media/WA Docs': [],
+};
+
+function generatePhotos() {
+  const items = [];
+  for(let i=1;i<=28;i++) {
+    items.push({ name:`IMG_20240${String(i%12+1).padStart(2,'0')}_${String(i).padStart(4,'0')}.jpg`, type:'file', ext:'jpg', size:Math.floor(Math.random()*8000000)+2000000, date:`2024-${String(i%12+1).padStart(2,'0')}-${String((i%28)+1).padStart(2,'0')}` });
+  }
+  for(let i=1;i<=6;i++) {
+    items.push({ name:`VID_20240${String(i%12+1).padStart(2,'0')}_${String(i).padStart(4,'0')}.mp4`, type:'file', ext:'mp4', size:Math.floor(Math.random()*500000000)+50000000, date:`2024-0${i}-15` });
+  }
+  return items;
+}
+function generateScreenshots() {
+  const items = [];
+  for(let i=1;i<=15;i++) {
+    items.push({ name:`Screenshot_20240612-${String(i).padStart(6,'0')}.png`, type:'file', ext:'png', size:Math.floor(Math.random()*2000000)+200000, date:'2024-06-12' });
+  }
+  return items;
+}
+function generateDownloads() {
+  return [
+    { name:'Minecraft-1.20.4.apk', type:'file', ext:'apk', size:156789012, date:'2024-06-10' },
+    { name:'Laporan_Keuangan_Q2.pdf', type:'file', ext:'pdf', size:4567890, date:'2024-06-09' },
+    { name:'lagu_favorit.mp3', type:'file', ext:'mp3', size:8900000, date:'2024-06-08' },
+    { name:'tutorial_python.mp4', type:'file', ext:'mp4', size:234567890, date:'2024-06-07' },
+    { name:'wallpaper_4k.jpg', type:'file', ext:'jpg', size:12345678, date:'2024-06-06' },
+    { name:'aplikasi_kasir.apk', type:'file', ext:'apk', size:45678901, date:'2024-06-05' },
+    { name:'data_excel.xlsx', type:'file', ext:'xlsx', size:2345678, date:'2024-06-04' },
+    { name:'project_backup.zip', type:'file', ext:'zip', size:89012345, date:'2024-06-03' },
+    { name:'ebook_programming.pdf', type:'file', ext:'pdf', size:23456789, date:'2024-06-02' },
+    { name:'video_tutorial.mkv', type:'file', ext:'mkv', size:678901234, date:'2024-06-01' },
+    { name:'foto_liburan.zip', type:'file', ext:'zip', size:345678901, date:'2024-05-28' },
+    { name:'GBWhatsApp_v17.apk', type:'file', ext:'apk', size:67890123, date:'2024-05-25' },
+  ];
+}
+function generateMusic() {
+  const artists = ['Dewa19','Sheila on 7','Ungu','Peterpan','Noah','Afgan','Raisa','Isyana'];
+  return artists.flatMap((a,i) => [
+    { name:`${a} - Lagu Hits ${i+1}.mp3`, type:'file', ext:'mp3', size:Math.floor(Math.random()*10000000)+4000000, date:`2024-0${(i%9)+1}-10` },
+    { name:`${a} - Ballad ${i+1}.mp3`, type:'file', ext:'mp3', size:Math.floor(Math.random()*10000000)+4000000, date:`2024-0${(i%9)+1}-12` },
+  ]);
+}
+function generateDocuments() {
+  return [
+    { name:'Skripsi_Final_v3.docx', type:'file', ext:'docx', size:4567890, date:'2024-06-11' },
+    { name:'CV_2024.pdf', type:'file', ext:'pdf', size:1234567, date:'2024-06-10' },
+    { name:'KTP_Scan.jpg', type:'file', ext:'jpg', size:3456789, date:'2024-06-09' },
+    { name:'NPWP.pdf', type:'file', ext:'pdf', size:890123, date:'2024-06-08' },
+    { name:'Kontrak_Kerja.pdf', type:'file', ext:'pdf', size:2345678, date:'2024-06-07' },
+    { name:'Sertifikat_Pelatihan.pdf', type:'file', ext:'pdf', size:1567890, date:'2024-06-06' },
+    { name:'Data_Mahasiswa.xlsx', type:'file', ext:'xlsx', size:789012, date:'2024-06-05' },
+    { name:'Proposal_Bisnis.pptx', type:'file', ext:'pptx', size:12345678, date:'2024-06-04' },
+    { name:'Catatan_Harian.txt', type:'file', ext:'txt', size:45678, date:'2024-06-03' },
+  ];
+}
+function generateMovies() {
+  return [
+    { name:'Avengers Endgame (2019).mkv', type:'file', ext:'mkv', size:2345678901, date:'2024-05-20' },
+    { name:'Interstellar (2014).mkv', type:'file', ext:'mkv', size:1890123456, date:'2024-05-18' },
+    { name:'KKN di Desa Penari.mp4', type:'file', ext:'mp4', size:1234567890, date:'2024-05-15' },
+    { name:'Pengabdi Setan 2.mp4', type:'file', ext:'mp4', size:987654321, date:'2024-05-10' },
+    { name:'Avatar The Way of Water.mkv', type:'file', ext:'mkv', size:3456789012, date:'2024-05-08' },
+  ];
+}
+function generateApps() {
+  const apps = ['com.whatsapp','com.google.android.gms','com.instagram.android','com.spotify.music','com.gojek.app','net.one.sid','com.tokopedia.tkpd','com.shopee.id'];
+  return apps.map(a => ({ name:`${a}.apk`, type:'file', ext:'apk', size:Math.floor(Math.random()*100000000)+10000000, date:'2024-01-10' }));
+}
+function generateAndroidData() {
+  return ['com.whatsapp','com.google.android.gms','com.instagram.android','com.spotify.music'].map(a => ({ name:a, type:'folder', size:0, date:'2024-01-10', children:'/sdcard/Android/data/'+a }));
+}
+function generatePictures() {
+  return [
+    { name:'profile_photo.jpg', type:'file', ext:'jpg', size:2345678, date:'2024-06-10' },
+    { name:'wallpaper_gunung.jpg', type:'file', ext:'jpg', size:8765432, date:'2024-06-09' },
+    { name:'foto_keluarga.jpg', type:'file', ext:'jpg', size:5678901, date:'2024-06-08' },
+  ];
+}
+function generateRingtones() {
+  return ['Marimba.mp3','Classic Bell.mp3','Digital.mp3','Ethereal.mp3'].map(n => ({ name:n, type:'file', ext:'mp3', size:567890, date:'2024-01-01' }));
+}
+function generateWAImages() {
+  const items = [];
+  for(let i=1;i<=20;i++) items.push({ name:`IMG-20240612-WA${String(i).padStart(4,'0')}.jpg`, type:'file', ext:'jpg', size:Math.floor(Math.random()*3000000)+200000, date:'2024-06-12' });
+  return items;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FILE ICONS & TYPES
+// ═══════════════════════════════════════════════════════════
+function getIcon(item) {
+  if(item.type==='folder') return '📁';
+  const ext = (item.ext||item.name.split('.').pop()||'').toLowerCase();
+  const map = {
+    jpg:'🖼',jpeg:'🖼',png:'🖼',gif:'🖼',webp:'🖼',bmp:'🖼',heic:'🖼',raw:'🖼',
+    mp4:'🎬',mkv:'🎬',avi:'🎬',mov:'🎬',wmv:'🎬',flv:'🎬',webm:'🎬',
+    mp3:'🎵',flac:'🎵',aac:'🎵',wav:'🎵',ogg:'🎵',m4a:'🎵',
+    pdf:'📕',doc:'📘',docx:'📘',xls:'📗',xlsx:'📗',ppt:'📙',pptx:'📙',txt:'📄',
+    apk:'📦',xapk:'📦',
+    zip:'🗜',rar:'🗜','7z':'🗜',tar:'🗜',gz:'🗜',
+    js:'💻',ts:'💻',py:'💻',java:'💻',kt:'💻',html:'💻',css:'💻',
+    db:'🗄',sqlite:'🗄',
+    json:'📋',xml:'📋',
+  };
+  return map[ext] || '📄';
+}
+function getTypeLabel(item) {
+  if(item.type==='folder') return '<span class="type-badge type-folder">Folder</span>';
+  const ext = (item.ext||item.name.split('.').pop()||'').toLowerCase();
+  if(['jpg','jpeg','png','gif','webp','bmp','heic'].includes(ext)) return '<span class="type-badge type-image">Gambar</span>';
+  if(['mp4','mkv','avi','mov','wmv','flv','webm'].includes(ext)) return '<span class="type-badge type-video">Video</span>';
+  if(['mp3','flac','aac','wav','ogg','m4a'].includes(ext)) return '<span class="type-badge type-audio">Audio</span>';
+  if(['apk','xapk'].includes(ext)) return '<span class="type-badge type-apk">APK</span>';
+  if(['pdf','doc','docx','xls','xlsx','ppt','pptx','txt'].includes(ext)) return '<span class="type-badge type-doc">Dokumen</span>';
+  return '<span class="type-badge type-other">File</span>';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FORMAT HELPERS
+// ═══════════════════════════════════════════════════════════
+function fmtSize(bytes) {
+  if(!bytes) return '-';
+  const units = ['B','KB','MB','GB','TB'];
+  let i=0; let b=bytes;
+  while(b>=1024 && i<units.length-1) { b/=1024; i++; }
+  return b.toFixed(i>0?1:0)+' '+units[i];
+}
+function fmtDate(d) {
+  return d || '-';
+}
+function truncate(s, n) {
+  return s.length>n ? s.slice(0,n-1)+'…' : s;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CONNECT
+// ═══════════════════════════════════════════════════════════
+function connectDevice(type) {
+  state.deviceType = type;
+  if(type === 'demo') {
+    finishConnect('📱 Demo Device (Samsung S24)', type);
+    return;
+  }
+  const isAndroid = type === 'android';
+  document.getElementById('pm-icon').textContent = isAndroid ? '🤖' : '🍎';
+  document.getElementById('pm-title').textContent = isAndroid ? 'Menghubungkan Android' : 'Menghubungkan iPhone/iPad';
+  document.getElementById('pm-desc').textContent = isAndroid
+    ? 'Ikuti langkah berikut untuk menghubungkan perangkat Android:'
+    : 'Ikuti langkah berikut untuk menghubungkan iPhone/iPad:';
+  const steps = isAndroid ? [
+    ['1','Buka <strong>Pengaturan</strong> di HP Android Anda'],
+    ['2','Masuk ke <strong>Tentang Ponsel</strong> → ketuk <strong>Nomor Build</strong> 7x untuk mengaktifkan Developer Options'],
+    ['3','Kembali ke Pengaturan → <strong>Opsi Pengembang</strong> → aktifkan <strong>USB Debugging</strong>'],
+    ['4','Colok kabel USB, pilih mode <strong>"Transfer File (MTP)"</strong>'],
+    ['5','Ketika muncul dialog di HP, klik <strong>"Izinkan"</strong>'],
+  ] : [
+    ['1','Pastikan iPhone/iPad sudah di-unlock (layar nyala)'],
+    ['2','Colok kabel Lightning/USB-C ke komputer'],
+    ['3','Ketika muncul popup <strong>"Percayai Komputer Ini?"</strong>, ketuk <strong>Percayai</strong>'],
+    ['4','Masukkan passcode iPhone jika diminta'],
+  ];
+  document.getElementById('permission-steps').innerHTML = steps.map(([n,t]) =>
+    `<div class="perm-step"><div class="perm-num">${n}</div><div class="perm-text">${t}</div></div>`
+  ).join('');
+  openModal('modal-permission');
+}
+
+function tryConnect() {
+  const spinner = document.getElementById('pm-spinner');
+  const btn = document.getElementById('pm-connect-btn');
+  spinner.style.display = 'inline-block';
+  btn.innerHTML = '<span class="loading-spinner"></span> Menghubungkan...';
+  setTimeout(() => {
+    closeModal('modal-permission');
+    const names = { android:'📱 Samsung Galaxy S24 Ultra', ios:'🍎 iPhone 15 Pro Max' };
+    finishConnect(names[state.deviceType] || '📱 Perangkat Unknown', state.deviceType);
+    btn.innerHTML = '<span class="loading-spinner" id="pm-spinner" style="display:none"></span>Hubungkan';
+  }, 2200);
+}
+
+function finishConnect(name, type) {
+  state.connected = true;
+  state.deviceName = name;
+  document.getElementById('device-status-dot').classList.add('connected');
+  document.getElementById('device-name').textContent = name;
+  document.getElementById('sb-dot').style.background = 'var(--accent-success)';
+  document.getElementById('sb-status').textContent = `Terhubung: ${name}`;
+
+  // Storage
+  const used = type === 'ios' ? 98456789012 : 72345678901;
+  const total = 128000000000;
+  const pct = Math.round((used/total)*100);
+  document.getElementById('storage-fill').style.width = pct+'%';
+  document.getElementById('storage-used').textContent = fmtSize(used)+' terpakai';
+  document.getElementById('storage-free').textContent = fmtSize(total-used)+' bebas';
+
+  document.getElementById('connect-screen').classList.add('hidden');
+  notify('Perangkat berhasil terhubung!', 'success');
+  navigateTo('/sdcard');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function navigateTo(path) {
+  state.currentPath = path;
+  state.selected.clear();
+  updateSelectionUI();
+  refreshDir();
+  updateBreadcrumb();
+  document.getElementById('sb-path').textContent = path;
+
+  // Update sidebar active
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+}
+
+function navRoot() { navigateTo('/'); }
+function navUp() {
+  const parts = state.currentPath.split('/').filter(Boolean);
+  if(parts.length === 0) return;
+  parts.pop();
+  navigateTo('/' + parts.join('/') || '/');
+}
+function navQuick(path) { navigateTo(path); }
+
+function updateBreadcrumb() {
+  const bc = document.getElementById('breadcrumb');
+  const parts = state.currentPath.split('/').filter(Boolean);
+  let html = `<span class="bc-part" onclick="navRoot()">📱 Root</span>`;
+  let built = '';
+  parts.forEach((p, i) => {
+    built += '/' + p;
+    const pathCopy = built;
+    const isLast = i === parts.length - 1;
+    html += `<span class="bc-sep">›</span><span class="bc-part${isLast?' active':''}" onclick="navigateTo('${pathCopy}')">${p}</span>`;
+  });
+  bc.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER FILES
+// ═══════════════════════════════════════════════════════════
+function refreshDir() {
+  let files = vfs[state.currentPath] || [];
+  if(state.searchQuery) {
+    const q = state.searchQuery.toLowerCase();
+    files = files.filter(f => f.name.toLowerCase().includes(q));
+  }
+  files = sortFileList(files, state.sort);
+  state.files = files;
+
+  document.getElementById('sb-count').textContent =
+    `${files.length} item${files.filter(f=>f.type==='folder').length ? ', '+files.filter(f=>f.type==='folder').length+' folder' : ''}`;
+
+  renderGrid(files);
+  renderList(files);
+}
+
+function sortFileList(files, sort) {
+  const folders = files.filter(f=>f.type==='folder');
+  const items   = files.filter(f=>f.type!=='folder');
+  const sortFn = {
+    'name': (a,b)=>a.name.localeCompare(b.name),
+    'name-desc': (a,b)=>b.name.localeCompare(a.name),
+    'size': (a,b)=>a.size-b.size,
+    'size-desc': (a,b)=>b.size-a.size,
+    'date': (a,b)=>a.date.localeCompare(b.date),
+    'date-desc': (a,b)=>b.date.localeCompare(a.date),
+    'type': (a,b)=>(a.ext||'').localeCompare(b.ext||''),
+  }[sort] || ((a,b)=>a.name.localeCompare(b.name));
+  return [...folders.sort(sortFn), ...items.sort(sortFn)];
+}
+
+function renderGrid(files) {
+  const grid = document.getElementById('file-grid');
+  if(state.view !== 'grid') return;
+  if(!files.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="es-icon">📭</div><div class="es-text">Folder ini kosong</div></div>`;
+    return;
+  }
+  grid.innerHTML = files.map((f,i) => `
+    <div class="file-card${state.selected.has(i)?' selected':''}"
+      id="fc-${i}"
+      onclick="selectFile(event,${i})"
+      ondblclick="openFile(${i})"
+      oncontextmenu="showCtxMenu(event,${i})">
+      <div class="fc-context-btn" onclick="showCtxMenu(event,${i},true)">⋮</div>
+      <div class="fc-check">✓</div>
+      <div class="fc-icon">${getIcon(f)}</div>
+      <div class="fc-name" title="${f.name}">${truncate(f.name,18)}</div>
+      <div class="fc-size">${f.type==='folder'?'Folder':fmtSize(f.size)}</div>
+    </div>
+  `).join('');
+}
+
+function renderList(files) {
+  const list = document.getElementById('file-list');
+  if(state.view !== 'list') return;
+  const header = `<div class="list-header">
+    <div></div><div>Nama</div><div>Ukuran</div><div>Jenis</div><div>Diubah</div><div>Aksi</div>
+  </div>`;
+  if(!files.length) {
+    list.innerHTML = header + `<div class="empty-state"><div class="es-icon">📭</div><div class="es-text">Folder ini kosong</div></div>`;
+    return;
+  }
+  list.innerHTML = header + files.map((f,i) => `
+    <div class="file-row${state.selected.has(i)?' selected':''}"
+      id="fr-${i}"
+      onclick="selectFile(event,${i})"
+      ondblclick="openFile(${i})"
+      oncontextmenu="showCtxMenu(event,${i})">
+      <div class="fr-icon">${getIcon(f)}</div>
+      <div class="fr-name" title="${f.name}">${f.name}</div>
+      <div class="fr-meta">${f.type==='folder'?'—':fmtSize(f.size)}</div>
+      <div>${getTypeLabel(f)}</div>
+      <div class="fr-meta">${fmtDate(f.date)}</div>
+      <div class="fr-actions">
+        <div class="row-action-btn" title="Buka" onclick="openFile(${i});event.stopPropagation()">📂</div>
+        <div class="row-action-btn" title="Unduh" onclick="downloadFile(${i});event.stopPropagation()">⬇</div>
+        <div class="row-action-btn danger" title="Hapus" onclick="promptDelete([${i}]);event.stopPropagation()">🗑</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SELECTION
+// ═══════════════════════════════════════════════════════════
+function selectFile(e, idx) {
+  e.stopPropagation();
+  if(e.shiftKey && state.selected.size>0) {
+    const last = Math.max(...state.selected);
+    const [lo,hi] = [Math.min(idx,last), Math.max(idx,last)];
+    for(let i=lo;i<=hi;i++) state.selected.add(i);
+  } else if(e.ctrlKey || e.metaKey) {
+    state.selected.has(idx) ? state.selected.delete(idx) : state.selected.add(idx);
+  } else {
+    if(state.selected.size===1 && state.selected.has(idx)) {
+      state.selected.clear();
+    } else {
+      state.selected.clear();
+      state.selected.add(idx);
+    }
+  }
+  updateSelectionUI();
+  refreshDir();
+
+  if(state.selected.size===1) showDetails(state.files[[...state.selected][0]]);
+}
+
+function selectAll() {
+  if(state.selected.size === state.files.length) { state.selected.clear(); }
+  else { state.files.forEach((_,i) => state.selected.add(i)); }
+  updateSelectionUI();
+  refreshDir();
+}
+
+function clearSelection() {
+  state.selected.clear();
+  updateSelectionUI();
+  refreshDir();
+  closeDetails();
+}
+
+function updateSelectionUI() {
+  const n = state.selected.size;
+  const bar = document.getElementById('selection-bar');
+  bar.classList.toggle('visible', n>0);
+  document.getElementById('sel-count').textContent = `${n} dipilih`;
+  document.getElementById('del-count').textContent = n;
+  const bulkBtn = document.getElementById('bulk-delete-btn');
+  bulkBtn.style.display = n>0 ? 'flex' : 'none';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  OPEN / NAVIGATE
+// ═══════════════════════════════════════════════════════════
+function openFile(idx) {
+  const f = state.files[idx];
+  if(!f) return;
+  if(f.type==='folder') {
+    navigateTo(f.children || state.currentPath+'/'+f.name);
+  } else {
+    showDetails(f);
+    notify(`Membuka: ${f.name}`, 'info');
+    simulateProgress(`Membaca ${f.name}...`);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DETAILS PANEL
+// ═══════════════════════════════════════════════════════════
+function showDetails(f) {
+  if(!f) return;
+  const panel = document.getElementById('details-panel');
+  panel.classList.add('open');
+  const ext = f.ext || f.name.split('.').pop() || '';
+  document.getElementById('dp-content').innerHTML = `
+    <div class="dp-icon">${getIcon(f)}</div>
+    <div class="dp-filename">${f.name}</div>
+    <div style="text-align:center;margin-bottom:12px">${getTypeLabel(f)}</div>
+    <div class="dp-row"><span class="dp-row-label">Ukuran</span><span class="dp-row-val">${f.type==='folder'?fmtSize(f.size)||'–':fmtSize(f.size)}</span></div>
+    <div class="dp-row"><span class="dp-row-label">Diubah</span><span class="dp-row-val">${fmtDate(f.date)}</span></div>
+    <div class="dp-row"><span class="dp-row-label">Jenis</span><span class="dp-row-val">${ext.toUpperCase() || 'Folder'}</span></div>
+    <div class="dp-row"><span class="dp-row-label">Lokasi</span><span class="dp-row-val">${state.currentPath}</span></div>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px">
+      <div class="ft-btn primary" onclick="downloadFile(-1)" style="justify-content:center"><span>⬇️</span> Download</div>
+      <div class="ft-btn" onclick="ctxAction('rename')" style="justify-content:center"><span>✏️</span> Ganti Nama</div>
+      <div class="ft-btn danger" onclick="promptDelete([...state.selected])" style="justify-content:center"><span>🗑</span> Hapus</div>
+    </div>
+  `;
+}
+function closeDetails() {
+  document.getElementById('details-panel').classList.remove('open');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CONTEXT MENU
+// ═══════════════════════════════════════════════════════════
+function showCtxMenu(e, idx, fromBtn=false) {
+  e.preventDefault(); e.stopPropagation();
+  state.contextTarget = idx;
+  if(!state.selected.has(idx)) {
+    state.selected.clear(); state.selected.add(idx);
+    updateSelectionUI(); refreshDir();
+  }
+  const menu = document.getElementById('context-menu');
+  menu.style.display = 'block';
+  const x = Math.min(e.clientX, window.innerWidth - 200);
+  const y = Math.min(e.clientY, window.innerHeight - 240);
+  menu.style.left = x+'px'; menu.style.top = y+'px';
+}
+function showBgContext(e) {
+  e.preventDefault();
+  state.contextTarget = null;
+  hideCtxMenu();
+}
+function hideCtxMenu() {
+  document.getElementById('context-menu').style.display='none';
+}
+document.addEventListener('click', hideCtxMenu);
+
+function ctxAction(action) {
+  hideCtxMenu();
+  const idx = state.contextTarget;
+  const f = state.files[idx];
+  if(!f && action !== 'paste') return;
+  switch(action) {
+    case 'open':   openFile(idx); break;
+    case 'rename': showRenameModal(idx); break;
+    case 'copy':   bulkCopy(); break;
+    case 'cut':    bulkCut(); break;
+    case 'download': downloadFile(idx); break;
+    case 'info':   showDetails(f); break;
+    case 'delete': promptDelete([idx]); break;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FOLDER CREATION
+// ═══════════════════════════════════════════════════════════
+function showNewFolderModal() {
+  document.getElementById('new-folder-name').value = '';
+  openModal('modal-newfolder');
+  setTimeout(()=>document.getElementById('new-folder-name').focus(),200);
+}
+function createFolder() {
+  const name = document.getElementById('new-folder-name').value.trim();
+  if(!name) { notify('Nama folder tidak boleh kosong!','danger'); return; }
+  const path = state.currentPath;
+  if(!vfs[path]) vfs[path] = [];
+  if(vfs[path].find(f=>f.name===name)) { notify('Nama sudah ada!','danger'); return; }
+  const newPath = (path==='/'?'':path)+'/'+name;
+  vfs[path].push({ name, type:'folder', size:0, date:today(), children:newPath });
+  vfs[newPath] = [];
+  closeModal('modal-newfolder');
+  refreshDir();
+  notify(`Folder "${name}" berhasil dibuat!`, 'success');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENAME
+// ═══════════════════════════════════════════════════════════
+function showRenameModal(idx) {
+  state.renameTarget = idx;
+  const f = state.files[idx];
+  document.getElementById('rename-input').value = f.name;
+  openModal('modal-rename');
+  setTimeout(()=>{ const el=document.getElementById('rename-input'); el.focus(); el.select(); },200);
+}
+function doRename() {
+  const newName = document.getElementById('rename-input').value.trim();
+  if(!newName) { notify('Nama tidak boleh kosong!','danger'); return; }
+  const f = state.files[state.renameTarget];
+  const oldName = f.name;
+  f.name = newName;
+  if(f.ext) f.ext = newName.split('.').pop();
+  closeModal('modal-rename');
+  refreshDir();
+  notify(`"${oldName}" → "${newName}"`, 'success');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DELETE
+// ═══════════════════════════════════════════════════════════
+function promptDelete(indices) {
+  state.pendingDelete = indices;
+  const n = indices.length;
+  const names = indices.map(i => state.files[i]?.name).filter(Boolean);
+  const preview = names.slice(0,3).map(n=>`<strong>${n}</strong>`).join(', ');
+  const extra = n>3 ? ` dan ${n-3} lainnya` : '';
+  document.getElementById('delete-confirm-text').innerHTML =
+    `Hapus ${n} item: ${preview}${extra}?<br><strong style="color:var(--accent-danger)">Tindakan ini tidak dapat dibatalkan.</strong>`;
+  openModal('modal-delete');
+}
+function confirmDelete() {
+  const toDelete = new Set(state.pendingDelete);
+  const path = state.currentPath;
+  const deleted = [];
+  vfs[path] = vfs[path].filter((f,i) => {
+    if(toDelete.has(i)) { deleted.push(f.name); return false; }
+    return true;
+  });
+  state.selected.clear();
+  updateSelectionUI();
+  closeModal('modal-delete');
+  refreshDir();
+  closeDetails();
+  notify(`${deleted.length} item dihapus`, 'success');
+}
+function bulkDelete() {
+  if(state.selected.size===0) { notify('Pilih file dulu!','warning'); return; }
+  promptDelete([...state.selected]);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  COPY / CUT / PASTE
+// ═══════════════════════════════════════════════════════════
+function bulkCopy() {
+  state.clipboard = { files: [...state.selected].map(i=>({...state.files[i], from:state.currentPath})), mode:'copy' };
+  document.getElementById('paste-btn').style.display = 'flex';
+  notify(`${state.clipboard.files.length} item disalin ke clipboard`, 'info');
+}
+function bulkCut() {
+  state.clipboard = { files: [...state.selected].map(i=>({...state.files[i], from:state.currentPath})), mode:'cut' };
+  document.getElementById('paste-btn').style.display = 'flex';
+  notify(`${state.clipboard.files.length} item dipotong`, 'warning');
+}
+function showPasteBtn() {
+  if(!state.clipboard.files.length) { notify('Clipboard kosong!','warning'); return; }
+  const path = state.currentPath;
+  state.clipboard.files.forEach(f => {
+    if(!vfs[path]) vfs[path]=[];
+    const existing = vfs[path].find(x=>x.name===f.name);
+    const name = existing ? f.name.replace(/(\.[^.]+)?$/, '_copy$1') : f.name;
+    vfs[path].push({...f, name, date:today()});
+  });
+  if(state.clipboard.mode==='cut') {
+    state.clipboard.files.forEach(f => {
+      if(vfs[f.from]) vfs[f.from] = vfs[f.from].filter(x=>x.name!==f.name);
+    });
+  }
+  notify(`${state.clipboard.files.length} item di-paste`, 'success');
+  state.clipboard = { files:[], mode:null };
+  document.getElementById('paste-btn').style.display = 'none';
+  refreshDir();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  UPLOAD
+// ═══════════════════════════════════════════════════════════
+function triggerUpload() { document.getElementById('file-upload-input').click(); }
+function handleUpload(files) {
+  if(!files.length) return;
+  let progress = 0;
+  const total = files.length;
+  Array.from(files).forEach((file, i) => {
+    setTimeout(() => {
+      const path = state.currentPath;
+      if(!vfs[path]) vfs[path]=[];
+      const ext = file.name.split('.').pop().toLowerCase();
+      vfs[path].push({ name:file.name, type:'file', ext, size:file.size, date:today() });
+      if(i===total-1) {
+        refreshDir();
+        notify(`${total} file berhasil diupload ke HP!`, 'success');
+      }
+    }, i*300);
+  });
+  simulateProgress('Mengupload file...');
+}
+
+// ─── Drag & Drop ───
+function handleDragOver(e) { e.preventDefault(); document.getElementById('drop-overlay').classList.add('active'); }
+function handleDragLeave(e) { if(!e.relatedTarget) document.getElementById('drop-overlay').classList.remove('active'); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-overlay').classList.remove('active');
+  handleUpload(e.dataTransfer.files);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DOWNLOAD
+// ═══════════════════════════════════════════════════════════
+function downloadFile(idx) {
+  const files = idx===-1 ? [[...state.selected].map(i=>state.files[i])].flat() : [state.files[idx]];
+  if(!files.length || !files[0]) return;
+  simulateProgress(`Mengunduh ${files[0].name}...`);
+  setTimeout(() => {
+    notify(`"${files[0].name}" berhasil diunduh ke PC!`, 'success');
+  }, 1500);
+}
+function bulkDownload() {
+  if(!state.selected.size) { notify('Pilih file dulu!','warning'); return; }
+  simulateProgress(`Mengunduh ${state.selected.size} file...`);
+  setTimeout(() => notify(`${state.selected.size} file diunduh!`, 'success'), 2000);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  VIEW
+// ═══════════════════════════════════════════════════════════
+function setView(v) {
+  state.view = v;
+  const grid = document.getElementById('file-grid');
+  const list = document.getElementById('file-list');
+  document.getElementById('vt-grid').classList.toggle('active', v==='grid');
+  document.getElementById('vt-list').classList.toggle('active', v==='list');
+  grid.classList.toggle('grid-hidden', v!=='grid');
+  list.classList.toggle('active', v==='list');
+  refreshDir();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SORT / SEARCH
+// ═══════════════════════════════════════════════════════════
+function sortFiles(v) { state.sort=v; refreshDir(); }
+function doSearch(q) {
+  state.searchQuery = q;
+  if(q) {
+    notify(`Mencari: "${q}"`, 'info');
+  }
+  refreshDir();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TOOLS
+// ═══════════════════════════════════════════════════════════
+function openAnalyzer() {
+  const cats = [
+    { icon:'🖼', label:'Foto & Gambar', gb:12.4, pct:22, color:'#2ed573' },
+    { icon:'🎬', label:'Video',          gb:28.7, pct:51, color:'#ff4757' },
+    { icon:'🎵', label:'Musik',          gb:3.2,  pct:5,  color:'#6c63ff' },
+    { icon:'📦', label:'Aplikasi',       gb:8.9,  pct:15, color:'#ffa502' },
+    { icon:'📄', label:'Dokumen',        gb:1.8,  pct:3,  color:'#4f8ef7' },
+    { icon:'🗜', label:'Lainnya',        gb:2.3,  pct:4,  color:'#8892a4' },
+  ];
+  document.getElementById('analyzer-content').innerHTML = `
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:6px">
+        <span>Total Terpakai</span><span style="font-family:var(--font-mono);color:var(--text-primary)">57.3 GB / 128 GB</span>
+      </div>
+      <div style="height:10px;background:var(--bg-primary);border-radius:5px;overflow:hidden;display:flex">
+        ${cats.map(c=>`<div style="width:${c.pct}%;background:${c.color};transition:width 0.5s"></div>`).join('')}
+      </div>
+    </div>
+    ${cats.map(c=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-color)">
+        <span style="font-size:20px">${c.icon}</span>
+        <span style="flex:1;font-size:12px;color:var(--text-secondary)">${c.label}</span>
+        <div style="width:80px;height:4px;background:var(--bg-primary);border-radius:2px;overflow:hidden">
+          <div style="width:${c.pct}%;height:100%;background:${c.color};border-radius:2px"></div>
+        </div>
+        <span style="font-size:11px;font-family:var(--font-mono);color:var(--text-primary);min-width:48px;text-align:right">${c.gb} GB</span>
+      </div>
+    `).join('')}
+  `;
+  openModal('modal-analyzer');
+}
+
+function openCleaner() {
+  notify('🧹 Pembersih: Ditemukan 2.3 GB sampah dapat dihapus!', 'warning');
+}
+function openBackup() {
+  simulateProgress('Membuat backup perangkat...');
+  setTimeout(()=>notify('Backup berhasil dibuat!','success'), 3000);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TERMINAL
+// ═══════════════════════════════════════════════════════════
+const termHistory = [];
+let termHistIdx = -1;
+const termLog = [];
+
+function openTerminal() {
+  const out = document.getElementById('terminal-output');
+  if(!termLog.length) {
+    addTermLine('KAWARA MANAGER - ADB Terminal v1.0', '#4f8ef7');
+    addTermLine(`Device: ${state.deviceName || 'Not connected'}`, '#2ed573');
+    addTermLine('Type "help" for available commands.', '#8892a4');
+    addTermLine('', '');
+  }
+  openModal('modal-terminal');
+  setTimeout(()=>document.getElementById('terminal-input').focus(), 200);
+}
+
+function addTermLine(text, color='#a8ff78') {
+  termLog.push({text,color});
+  const out = document.getElementById('terminal-output');
+  if(out) {
+    const div = document.createElement('div');
+    div.style.color=color; div.style.marginBottom='2px';
+    div.textContent = text;
+    out.appendChild(div);
+    out.scrollTop = out.scrollHeight;
+  }
+}
+
+function handleTerminal(e) {
+  if(e.key==='Enter') {
+    const input = document.getElementById('terminal-input');
+    const cmd = input.value.trim();
+    if(!cmd) return;
+    termHistory.unshift(cmd); termHistIdx=-1;
+    addTermLine(`adb$ ${cmd}`, '#7ec8e3');
+    processCmd(cmd);
+    input.value='';
+  } else if(e.key==='ArrowUp') {
+    termHistIdx = Math.min(termHistIdx+1, termHistory.length-1);
+    document.getElementById('terminal-input').value = termHistory[termHistIdx]||'';
+  } else if(e.key==='ArrowDown') {
+    termHistIdx = Math.max(termHistIdx-1, -1);
+    document.getElementById('terminal-input').value = termHistIdx>=0?termHistory[termHistIdx]:'';
+  }
+}
+
+function processCmd(cmd) {
+  const parts = cmd.split(' ');
+  const c = parts[0].toLowerCase();
+  const cmds = {
+    help: () => {
+      addTermLine('Perintah tersedia:','#ffa502');
+      ['ls [path]','cd [path]','rm [file]','mkdir [name]','cp [src] [dst]','mv [src] [dst]','pwd','df -h','ps','clear','exit'].forEach(c=>addTermLine('  '+c,'#a8ff78'));
+    },
+    ls: () => {
+      const p = parts[1] || state.currentPath;
+      const files = vfs[p] || [];
+      if(!files.length) addTermLine('(kosong)','#8892a4');
+      else files.forEach(f=>addTermLine(`${f.type==='folder'?'d':'f'}  ${f.name.padEnd(40)} ${f.type==='folder'?'<DIR>':fmtSize(f.size)}`, f.type==='folder'?'#ffa502':'#a8ff78'));
+    },
+    pwd: () => addTermLine(state.currentPath),
+    cd: () => {
+      const path = parts[1] === '..' ? state.currentPath.split('/').slice(0,-1).join('/')||'/' : (parts[1]||'/');
+      navigateTo(path); addTermLine(`cd: ${path}`, '#2ed573');
+    },
+    rm: () => {
+      const name = parts[1];
+      if(!name) { addTermLine('Usage: rm <filename>','#ff4757'); return; }
+      const p = state.currentPath;
+      const before = vfs[p]?.length||0;
+      if(vfs[p]) vfs[p]=vfs[p].filter(f=>f.name!==name);
+      const after = vfs[p]?.length||0;
+      if(before!==after) { refreshDir(); addTermLine(`Dihapus: ${name}`, '#2ed573'); }
+      else addTermLine(`rm: ${name}: File tidak ditemukan`, '#ff4757');
+    },
+    mkdir: () => {
+      const name = parts[1];
+      if(!name) { addTermLine('Usage: mkdir <name>','#ff4757'); return; }
+      const p = state.currentPath;
+      if(!vfs[p]) vfs[p]=[];
+      const newP = (p==='/'?'':p)+'/'+name;
+      vfs[p].push({name,type:'folder',size:0,date:today(),children:newP});
+      vfs[newP]=[];
+      refreshDir(); addTermLine(`Dibuat: ${name}`, '#2ed573');
+    },
+    df: () => {
+      addTermLine('Filesystem       Size  Used Avail Use%','#ffa502');
+      addTermLine('/dev/block/sda   128G   57G   71G  45%');
+      addTermLine('tmpfs            3.8G  120M  3.7G   4%');
+    },
+    ps: () => {
+      addTermLine('PID  NAME                        CPU%  MEM','#ffa502');
+      [['1234','com.whatsapp','2.1','128M'],['2345','com.google.android.gms','1.8','256M'],['3456','com.instagram.android','0.5','89M'],['4567','system_server','0.3','45M']].forEach(([pid,name,cpu,mem])=>
+        addTermLine(`${pid.padEnd(5)} ${name.padEnd(36)} ${cpu.padEnd(6)} ${mem}`)
+      );
+    },
+    clear: () => {
+      termLog.length=0;
+      const out = document.getElementById('terminal-output');
+      if(out) out.innerHTML='';
+    },
+    exit: () => closeModal('modal-terminal'),
+  };
+  const fn = cmds[c];
+  if(fn) fn();
+  else addTermLine(`${c}: perintah tidak ditemukan. Ketik "help".`, '#ff4757');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DEVICE INFO
+// ═══════════════════════════════════════════════════════════
+function showDeviceInfo() {
+  if(!state.connected) { notify('Tidak ada perangkat terhubung!','warning'); return; }
+  notify(`📱 ${state.deviceName} | Android 14 | 12GB RAM | Snapdragon 8 Gen 3`, 'info');
+}
+function openSettings() { notify('⚙️ Pengaturan dalam pengembangan...', 'info'); }
+
+// ═══════════════════════════════════════════════════════════
+//  MODAL HELPERS
+// ═══════════════════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close modals with Escape
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));
+    hideCtxMenu();
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+//  NOTIFICATIONS
+// ═══════════════════════════════════════════════════════════
+function notify(msg, type='info') {
+  const icons = { success:'✅', danger:'❌', warning:'⚠️', info:'ℹ️' };
+  const el = document.createElement('div');
+  el.className = `notif ${type}`;
+  el.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('notifications').appendChild(el);
+  setTimeout(()=>el.style.opacity='0', 3000);
+  setTimeout(()=>el.remove(), 3300);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PROGRESS
+// ═══════════════════════════════════════════════════════════
+function simulateProgress(label) {
+  const bar = document.getElementById('progress-bar-mini');
+  const fill = document.getElementById('progress-fill-mini');
+  const lbl = document.getElementById('transfer-label');
+  bar.classList.add('active'); lbl.textContent = label; fill.style.width='0%';
+  let w=0;
+  const iv = setInterval(()=>{
+    w += Math.random()*15;
+    fill.style.width = Math.min(w,100)+'%';
+    if(w>=100) {
+      clearInterval(iv);
+      setTimeout(()=>{ bar.classList.remove('active'); lbl.textContent=''; fill.style.width='0%'; }, 600);
+    }
+  }, 120);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════════
+function today() { return new Date().toISOString().split('T')[0]; }
+
+// ═══════════════════════════════════════════════════════════
+//  KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='Delete' && state.selected.size>0) bulkDelete();
+  if(e.ctrlKey && e.key==='a') { e.preventDefault(); selectAll(); }
+  if(e.ctrlKey && e.key==='c') bulkCopy();
+  if(e.ctrlKey && e.key==='x') bulkCut();
+  if(e.ctrlKey && e.key==='v') showPasteBtn();
+  if(e.key==='F2' && state.selected.size===1) showRenameModal([...state.selected][0]);
+  if(e.key==='Backspace' && !e.ctrlKey) navUp();
+  if(e.ctrlKey && e.key==='n') { e.preventDefault(); showNewFolderModal(); }
+});
+</script>
+</body>
+</html>
